@@ -703,14 +703,6 @@
           font-size: 1.85rem;
         }
       }
-
-      /* ── OFFSCREEN CANVAS for image gen ── */
-      #shareCanvas {
-        position: fixed;
-        left: -9999px;
-        top: -9999px;
-        pointer-events: none;
-      }
     </style>
   </head>
   <body>
@@ -774,27 +766,6 @@
           </svg>
           Copy
         </button>
-        <button
-          class="b b-share b-save"
-          id="btnSave"
-          onclick="downloadImage()"
-          style="display: none"
-          title="Save as image"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          Save
-        </button>
       </div>
     </div>
 
@@ -816,9 +787,6 @@
     </a>
 
     <canvas id="fx"></canvas>
-
-    <!-- Offscreen canvas for share image -->
-    <canvas id="shareCanvas" width="1080" height="1080"></canvas>
 
     <div class="toast" id="toast">Copied to clipboard!</div>
 
@@ -850,7 +818,7 @@
         "Your persistence is about to pay off in ways you can't imagine.",
         "The gap in your resume? That's called a character arc.",
         "Apply to the one that scares you. That's the one.",
-        "Your talent doesn’t go unnoticed — the right people will see it.",
+        "Your talent doesn't go unnoticed — the right people will see it.",
         "Every resume you send is a seed — some will grow into opportunity.",
         "The perfect role will recognize your worth — keep showing up.",
         "You are the candidate someone has been dreaming about.",
@@ -895,20 +863,15 @@
       function showShareBtns() {
         const back = $("btnBack");
         const copy = $("btnCopy");
-        const save = $("btnSave");
         // Fade out Back first
         back.classList.add("fade-out");
-        // After Back fades, swap and slide in share buttons
+        // After Back fades, swap and slide in share button
         setTimeout(() => {
           back.style.display = "none";
           copy.style.display = "inline-flex";
-          save.style.display = "inline-flex";
           copy.classList.remove("fade-in");
-          save.classList.remove("fade-in");
           void copy.offsetWidth;
           copy.classList.add("fade-in");
-          save.style.animationDelay = "0.1s";
-          save.classList.add("fade-in");
         }, 250);
       }
       function hideShareBtns() {
@@ -916,10 +879,7 @@
         back.style.display = "";
         back.classList.remove("fade-out");
         $("btnCopy").style.display = "none";
-        $("btnSave").style.display = "none";
         $("btnCopy").classList.remove("fade-in");
-        $("btnSave").classList.remove("fade-in");
-        $("btnSave").style.animationDelay = "";
       }
 
       /* ═══ TOAST ═══ */
@@ -956,213 +916,6 @@
             showToast("\u2714 Copied! Now paste it on LinkedIn");
             fxBurst(3);
           });
-      }
-
-      function downloadImage() {
-        const canvas = $("shareCanvas");
-        const ctx = canvas.getContext("2d");
-        const W = 1080,
-          H = 1080;
-
-        // Background
-        const bg = ctx.createLinearGradient(0, 0, W, H);
-        bg.addColorStop(0, "#f4f1eb");
-        bg.addColorStop(1, "#ede8df");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, W, H);
-
-        // Subtle grain texture via random dots
-        for (let i = 0; i < 15000; i++) {
-          ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.015})`;
-          ctx.fillRect(Math.random() * W, Math.random() * H, 1, 1);
-        }
-
-        // Card background
-        const cardX = 90,
-          cardY = 160,
-          cardW = W - 180,
-          cardH = H - 320;
-        ctx.save();
-        ctx.shadowColor = "rgba(0,0,0,0.06)";
-        ctx.shadowBlur = 50;
-        ctx.shadowOffsetY = 12;
-        roundRect(ctx, cardX, cardY, cardW, cardH, 32);
-        const cg = ctx.createLinearGradient(
-          cardX,
-          cardY,
-          cardX + cardW,
-          cardY + cardH,
-        );
-        cg.addColorStop(0, "#faf9f5");
-        cg.addColorStop(1, "#f5f2eb");
-        ctx.fillStyle = cg;
-        ctx.fill();
-        ctx.restore();
-
-        // Card border
-        ctx.strokeStyle = "#ddd8ce";
-        ctx.lineWidth = 2;
-        roundRect(ctx, cardX, cardY, cardW, cardH, 32);
-        ctx.stroke();
-
-        // Top label
-        ctx.fillStyle = "#9b9ca0";
-        ctx.font = "700 16px 'DM Sans', sans-serif";
-        ctx.letterSpacing = "5px";
-        ctx.textAlign = "center";
-        ctx.fillText("CAREER SCRATCH-OFF", W / 2, cardY + 60);
-
-        // Title
-        ctx.fillStyle = "#232323";
-        ctx.font = "700 48px 'Caveat', cursive";
-        ctx.letterSpacing = "0px";
-        ctx.fillText("The Golden Opportunity", W / 2, cardY + 115);
-
-        // Divider line
-        ctx.strokeStyle = "#d6d0c5";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(cardX + 80, cardY + 140);
-        ctx.lineTo(cardX + cardW - 80, cardY + 140);
-        ctx.stroke();
-
-        // Message area background
-        const msgX = cardX + 40,
-          msgY = cardY + 170;
-        const msgW = cardW - 80,
-          msgH = cardH - 240;
-        ctx.save();
-        roundRect(ctx, msgX, msgY, msgW, msgH, 20);
-        const mg = ctx.createLinearGradient(
-          msgX,
-          msgY,
-          msgX + msgW,
-          msgY + msgH,
-        );
-        mg.addColorStop(0, "#fffdf7");
-        mg.addColorStop(1, "#fff9ed");
-        ctx.fillStyle = mg;
-        ctx.fill();
-        ctx.restore();
-
-        // Message text
-        ctx.fillStyle = "#232323";
-        ctx.font = "700 42px 'Caveat', cursive";
-        ctx.textAlign = "center";
-        wrapText(
-          ctx,
-          `\u201C${currentMsg}\u201D`,
-          W / 2,
-          msgY + msgH / 2 - 30,
-          msgW - 60,
-          54,
-        );
-
-        // Winner tag
-        ctx.fillStyle = "#c9a227";
-        ctx.font = "700 18px 'DM Sans', sans-serif";
-        ctx.letterSpacing = "4px";
-        ctx.fillText("\u2726  WINNER  \u2726", W / 2, cardY + cardH - 45);
-
-        // Bottom branding outside card
-        ctx.fillStyle = "#9a9080";
-        ctx.font = "500 20px 'DM Sans', sans-serif";
-        ctx.letterSpacing = "0px";
-        ctx.fillText(
-          "\u{1FA99}  Lucky Career Scratch-Off  \u00B7  by Natalia Bagramian",
-          W / 2,
-          H - 80,
-        );
-
-        ctx.fillStyle = "#b5ad9f";
-        ctx.font = "500 17px 'DM Sans', sans-serif";
-        ctx.fillText(
-          "natashabag.github.io/lucky-career-scratch-off",
-          W / 2,
-          H - 50,
-        );
-
-        // Gold sparkle accents
-        drawSparkle(ctx, cardX + 50, cardY + 50, 14, "#c9a227");
-        drawSparkle(ctx, cardX + cardW - 50, cardY + 50, 10, "#e8d48b");
-        drawSparkle(ctx, cardX + 55, cardY + cardH - 55, 10, "#e8d48b");
-        drawSparkle(ctx, cardX + cardW - 55, cardY + cardH - 55, 14, "#c9a227");
-
-        // Export
-        const fileName = prompt("Name your image:", "my-career-scratch-off");
-        if (!fileName) return;
-        try {
-          const dataUrl = canvas.toDataURL("image/png");
-          const a = document.createElement("a");
-          a.href = dataUrl;
-          a.download = fileName.replace(/\.png$/i, "") + ".png";
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          showToast("\u{1F4E5} Image saved! Share it on LinkedIn");
-          fxBurst(5);
-        } catch (e) {
-          // Final fallback: open in new tab
-          const dataUrl = canvas.toDataURL("image/png");
-          const w = window.open();
-          if (w) {
-            w.document.write(
-              '<img src="' + dataUrl + '" style="max-width:100%"/>',
-            );
-            w.document.title = "my-career-scratch-off";
-          }
-          showToast("Long-press the image to save it");
-        }
-      }
-
-      function drawSparkle(ctx, x, y, r, color) {
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        for (let i = 0; i < 4; i++) {
-          const a = (i * Math.PI) / 2;
-          ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-          const m = a + Math.PI / 4;
-          ctx.lineTo(x + Math.cos(m) * r * 0.3, y + Math.sin(m) * r * 0.3);
-        }
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      function roundRect(ctx, x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
-      }
-
-      function wrapText(ctx, text, x, startY, maxWidth, lineHeight) {
-        const words = text.split(" ");
-        let line = "";
-        const lines = [];
-        for (const word of words) {
-          const test = line + word + " ";
-          if (ctx.measureText(test).width > maxWidth && line !== "") {
-            lines.push(line.trim());
-            line = word + " ";
-          } else {
-            line = test;
-          }
-        }
-        lines.push(line.trim());
-
-        const totalH = lines.length * lineHeight;
-        let y = startY - totalH / 2 + lineHeight / 2 + 20;
-        for (const l of lines) {
-          ctx.fillText(l, x, y);
-          y += lineHeight;
-        }
       }
 
       /* ═══ FX ENGINE ═══ */
@@ -1459,7 +1212,7 @@
           $("bar").classList.remove("on");
           $("win").classList.add("on");
 
-          // Show share buttons replacing Back
+          // Show share button replacing Back
           setTimeout(() => {
             showShareBtns();
           }, 600);
